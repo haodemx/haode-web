@@ -14,7 +14,7 @@ test("service worker replaces old HAODE caches without clearing site storage", a
     localStorage.setItem("haode-sw-upgrade-sentinel", "preserved");
     sessionStorage.setItem("haode-attribution", JSON.stringify({ source: "upgrade-test" }));
 
-    const legacy = await caches.open("haode-pwa-v2026-07-legacy-shell");
+    const legacy = await caches.open("haode-pwa-v2026-11-09-seo-handoff-shell");
     await legacy.put("/admin/marketing-drafts/index.html", new Response("legacy-private"));
     const unrelated = await caches.open("third-party-test-cache");
     await unrelated.put("/keep.txt", new Response("keep"));
@@ -48,8 +48,8 @@ test("service worker replaces old HAODE caches without clearing site storage", a
     };
   });
 
-  expect(result.cacheNames).toContain("haode-pwa-v2026-11-09-seo-handoff-shell");
-  expect(result.cacheNames).not.toContain("haode-pwa-v2026-07-legacy-shell");
+  expect(result.cacheNames).toContain("haode-pwa-v2026-12-02-catalog-quote-shell");
+  expect(result.cacheNames).not.toContain("haode-pwa-v2026-11-09-seo-handoff-shell");
   expect(result.cacheNames).toContain("third-party-test-cache");
   expect(result.legacyResponseFound).toBe(false);
   expect(result.unrelatedResponse).toBe("keep");

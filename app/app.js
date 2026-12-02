@@ -10,6 +10,15 @@ const APP_BASE_PATH = (() => {
   return index > 0 ? window.location.pathname.slice(0, index) : "";
 })();
 const sitePath = (path) => `${APP_BASE_PATH}${path}`;
+// Published quote page. Keep this reference outside the sellable cart catalog.
+const MX5T7_QUOTE_REFERENCE = {
+  name: "Cortadora de micas de hidrogel HAODE MX5T7-290",
+  model: "MX5T7-290",
+  category: "Máquinas de Mica",
+  description: "Ancho máximo de corte de 290 mm. Pantalla de 7 pulgadas.",
+  image: sitePath("/assets/products/cut-machine/mx5t7-290/haode-cortadora-mx5t7-290-frente-v01.webp"),
+  quotePage: sitePath("/mx5t7-290-cortadora-micas/")
+};
 const PRODUCTS_JSON_URL = sitePath("/app/products.json");
 const ERP_PUBLIC_CATALOG_URL = "https://erp.haode.com.mx/api/public/catalog";
 const ERP_PUBLIC_STOCK_URL = "https://erp.haode.com.mx/public-stock.json";
@@ -1195,6 +1204,23 @@ function optimizedImageSrcset(value, variant = "card") {
 }
 
 function productCardHtml(product, compact = false) {
+  if (product.quotePage) {
+    return `
+      <article class="product-card">
+        <a class="product-media" href="${escapeAttr(product.quotePage)}" aria-label="Ver ${escapeAttr(product.name)}">
+          <img src="${escapeAttr(product.image)}" alt="Vista frontal de la ${escapeAttr(product.name)}" width="548" height="224" loading="${compact ? "eager" : "lazy"}" decoding="async" />
+        </a>
+        <div class="product-body">
+          <span class="product-kicker">${escapeHtml(product.category)}</span>
+          <h3>${escapeHtml(product.name)}</h3>
+          <p>${escapeHtml(product.description)}</p>
+          <div class="product-actions">
+            <a class="add-button product-consult-button" href="${escapeAttr(product.quotePage)}">Ver ficha y cotizar</a>
+          </div>
+        </div>
+      </article>
+    `;
+  }
   const label = product.quality?.label || product.category;
   const productUrl = escapeAttr(appProductUrl(product));
   const productId = escapeAttr(product.id);
@@ -1279,10 +1305,28 @@ function catalogSearchWords(value) {
     .replace(/\bpromax\b/g, "pro max").split(/[^a-z0-9]+/).filter(Boolean);
 }
 
+function catalogSearchCompactModel(value, query) {
+  const segments = String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().split(/[^a-z0-9\s]+/);
+  // Join whole words within a model, never alternatives separated by a slash.
+  return segments.some((segment) => {
+    const words = segment.split(/\s+/).filter(Boolean);
+    return words.some((_, start) => {
+      let compact = "";
+      for (let end = start; end < words.length && compact.length < query.length; end += 1) {
+        compact += words[end];
+      }
+      return compact === query;
+    });
+  });
+}
+
 function visibleProducts() {
   const queryTokens = catalogSearchWords(state.searchQuery);
+  const compactQuery = queryTokens.join("");
+  const isCompactModel = /[a-z]/.test(compactQuery) && /\d/.test(compactQuery);
   const source = state.activeGroup ? getProductsForGroup(state.activeGroup) : products;
-  const filtered = source.filter((product) => {
+  const matchesFilters = (product) => {
     const matchesCategory = state.activeCategory === "Todos" || product.category === state.activeCategory
       || (state.activeCategory === "Pantallas iPhone" && product.category.startsWith("Pantallas iPhone "));
     const searchWords = catalogSearchWords([
@@ -1296,15 +1340,23 @@ function visibleProducts() {
       product.category,
       categorySearchAliases[product.category]
     ].filter(Boolean).join(" "));
-    const matchesSearch = (!state.searchQuery.trim() || queryTokens.length > 0) && queryTokens.every((token) => searchWords.some((word) =>
-      /^\d+$/.test(token) ? word === token : word.startsWith(token)));
+    const matchesSearch = (!state.searchQuery.trim() || queryTokens.length > 0) && (
+      queryTokens.every((token) => searchWords.some((word) => /^\d+$/.test(token) ? word === token : word.startsWith(token))) ||
+      (isCompactModel && [product.model, product.name, product.displayName]
+        .some((value) => catalogSearchCompactModel(value, compactQuery)))
+    );
     return matchesCategory && matchesSearch;
-  });
-  return sortProducts(filtered);
+  };
+  const matches = sortProducts(source.filter(matchesFilters));
+  if ((!state.activeGroup || state.activeGroup === "Micas") && matchesFilters(MX5T7_QUOTE_REFERENCE)) {
+    matches.push(MX5T7_QUOTE_REFERENCE);
+  }
+  return matches;
 }
 
 function countForCategoryIds(categoryIds) {
-  return products.filter((product) => categoryIds.includes(product.category)).length;
+  return products.filter((product) => categoryIds.includes(product.category)).length
+    + Number(categoryIds.includes(MX5T7_QUOTE_REFERENCE.category));
 }
 
 function categoryCardsHtml() {
@@ -1506,7 +1558,7 @@ function promoCardHtml(product) {
       <span class="promo-label">Promoción</span>
       <img src="${escapeAttr(safeImageSrc(media))}"${optimizedImageSrcset(media)} alt="${escapeAttr(product.mediaPending ? PENDING_PRODUCT_MEDIA_TEXT : product.name)}" width="640" height="640" loading="lazy" decoding="async" onerror="this.removeAttribute('srcset');this.src='${escapeAttr(PLACEHOLDER_IMAGE)}'" />
       <strong>${escapeHtml(product.displayName)}</strong>
-      <span class="promo-price">${escapeHtml(displayPrice)}</span>
+      <span class="promo-price">${escapeHtml(displayPrice)}${product.offerDisplayNote ? `<small>${escapeHtml(product.offerDisplayNote)}</small>` : ""}</span>
     </a>
   `;
 }
