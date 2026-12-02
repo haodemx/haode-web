@@ -43,7 +43,11 @@ test('MX5T7-290 page publishes confirmed discovery facts without commercial prom
   assert.match(html, /<title>MX5T7-290 cortadora de micas de hidrogel \| HAODE<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/haode\.com\.mx\/mx5t7-290-cortadora-micas\/"/);
   assert.match(html, /<h1>MX5T7-290 cortadora inteligente de micas<\/h1>/);
-  assert.doesNotMatch(html, /\/assets\/products\/cut-machine\/mx5t7-290\//);
+  const imagePath = '/assets/products/cut-machine/mx5t7-290/haode-cortadora-mx5t7-290-frente-v01.webp';
+  assert.ok(fs.existsSync(new URL('..' + imagePath, import.meta.url)));
+  for (const route of ['micas-hidrogel-mayoreo-mexico/index.html', 'categoria/maquinas-de-hidrogel/index.html', 'mx5t7-290-cortadora-micas/index.html']) {
+    assert.ok(read(route).includes('src="' + imagePath + '"'), route);
+  }
   assert.match(html, /src="\/analytics\.js/);
   assert.match(html, /src="\/campaign-attribution\.js/);
   assert.match(html, /wa\.me\/523326684296/);
