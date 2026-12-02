@@ -818,7 +818,7 @@ body.cart-open {
 .promo-card {
   position: relative;
   display: grid;
-  min-height: 270px;
+  min-height: 292px;
   align-content: end;
   overflow: hidden;
   gap: 8px;
@@ -895,6 +895,12 @@ body.cart-open {
   color: var(--haode-orange-dark);
   font-size: 1rem;
   font-weight: 950;
+}
+
+.promo-price small {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.35;
 }
 
 .app-order-panel {

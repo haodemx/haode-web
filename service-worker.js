@@ -1,4 +1,4 @@
-const CACHE_VERSION = "haode-pwa-v2026-11-09-seo-handoff";
+const CACHE_VERSION = "haode-pwa-v2026-12-02-catalog-quote";
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 
@@ -21,8 +21,8 @@ const APP_SHELL_URLS = [
   "/products.js?v=20260915-final-detail",
   "/detail-header.js?v=20260725-ui-phase33",
   "/site-footer.js?v=20260813-final-ui-seo",
-  "/app/app.css?v=20260813-final-ui-seo",
-  "/app/app.js?v=20261109-seo-handoff",
+  "/app/app.css?v=20261202-catalog-quote",
+  "/app/app.js?v=20261202-catalog-quote",
   "/app/products.json",
   "/app/firebase-public-config.js",
   "/manifest.webmanifest",

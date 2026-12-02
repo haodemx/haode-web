@@ -48,6 +48,57 @@ test("App search keeps typed character order, caret position, and announces resu
   await expect(page.locator("[data-app-status]")).toContainText('productos encontrados para "iXphone"');
 });
 
+test("App promotion cards show the box purchase condition next to the offer", async ({ page }) => {
+  await page.goto(APP_URL);
+
+  const promotion = page.locator('.promo-card[href="#producto/iphone-incell-11-bolsa-protectora"]');
+  await expect(promotion.locator(".promo-price")).toContainText("$150");
+  const prices = page.locator(".promo-card .promo-price");
+  await expect(prices).toHaveCount(4);
+  for (const price of await prices.all()) {
+    await expect(price.locator("small")).toHaveText("Caja · confirmar por WhatsApp");
+  }
+});
+
+test("App search finds compact models without treating partial model numbers as matches", async ({ page }) => {
+  await page.goto(`${APP_URL}#lista`);
+
+  const search = page.locator("[data-search-products]");
+  const titles = page.locator(".product-card h3");
+  const status = page.locator("[data-app-status]");
+
+  for (const [spaced, compact] of [["Z Flip 5", "zflip5"], ["S20 5G", "s205g"]]) {
+    await search.fill(spaced);
+    await expect(status).toContainText(`para "${spaced}"`);
+    await expect(titles.first()).toBeVisible();
+    const spacedResults = await titles.allTextContents();
+
+    await search.fill(compact);
+    await expect(status).toContainText(`para "${compact}"`);
+    await expect(titles).toHaveText(spacedResults);
+  }
+
+  for (const invalidModel of ["zflip50", "iphone1212pro"]) {
+    await search.fill(invalidModel);
+    await expect(status).toContainText(`para "${invalidModel}"`);
+    await expect(titles).toHaveCount(0);
+  }
+});
+
+test("App catalog links the large cutter to its published quote page", async ({ page }) => {
+  await page.goto(`${APP_URL}#lista`);
+
+  const search = page.locator("[data-search-products]");
+  await search.fill("MX5T7-290");
+  const cutter = page.locator(".product-card").filter({ hasText: "MX5T7-290" });
+  await expect(cutter).toHaveCount(1);
+  await expect(cutter).toContainText("290 mm");
+  await expect(cutter.getByRole("img")).toHaveAttribute("src", /haode-cortadora-mx5t7-290-frente-v01\.webp$/);
+  await expect(cutter.locator("[data-add-product]")).toHaveCount(0);
+  await cutter.getByRole("link", { name: "Ver ficha y cotizar" }).click();
+  await expect(page.getByRole("link", { name: "Enviar datos por WhatsApp" })).toHaveAttribute("href", /MX5T7-290/);
+});
+
 test("cart traps focus, closes with Escape, and restores the opening control", async ({ page }) => {
   await page.goto(APP_URL, { waitUntil: "domcontentloaded" });
 
