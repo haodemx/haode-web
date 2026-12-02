@@ -44,6 +44,21 @@ test('machine and MICA pages provide crawlable links in both directions', async 
   await expect(page.locator('a[href="/micas-hidrogel-mayoreo-mexico/"]').first()).toBeVisible();
 });
 
+test('home connects machine shoppers to the comparison and all four mica options', async ({ page }) => {
+  await page.goto(`${baseURL}/`, { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' })
+    .getByRole('link', { name: 'Hidrogel', exact: true }))
+    .toHaveAttribute('href', '/micas-hidrogel-mayoreo-mexico/');
+  await page.getByRole('link', { name: /Ver cortadoras →/ }).click();
+  await page.getByRole('link', { name: 'Comparar modelos' }).click();
+  const comparison = page.getByRole('table', { name: 'Compara las cortadoras' });
+  await expect(comparison.getByRole('columnheader', { name: 'X200T', exact: true })).toBeVisible();
+  await expect(comparison.getByRole('cell', { name: '290 mm' })).toBeVisible();
+  await page.getByRole('link', { name: 'Ver los 4 tipos de micas' }).click();
+  await expect(page).toHaveURL(/\/micas-hidrogel-mayoreo-mexico\/#comparar-micas$/);
+  await expect(page.getByRole('link', { name: 'Elegir Privacidad Matte en App' })).toBeVisible();
+});
+
 for (const analytics of [true, false]) {
   test(`MX5T7-290 WhatsApp quote respects analytics consent (${analytics})`, async ({ page }) => {
     const route = '/mx5t7-290-cortadora-micas/';
