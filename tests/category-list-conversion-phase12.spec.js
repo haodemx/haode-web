@@ -55,6 +55,43 @@ test.describe('HAODE dynamic category conversion UI phase 12', () => {
   }
 });
 
+test('diagnostic OLED model card attributes a quote to the selected product', async ({ page }) => {
+  const productId = 'haode-pantalla-oled-diagnostica-modelo-15-pro-max';
+  const path = '/categoria/oled-diagnostica/';
+  const whatsapp = /https:\/\/(?:wa\.me|[^/]+\.whatsapp\.com)\//;
+  await page.context().route(whatsapp, route => route.fulfill({ status: 200, body: '' }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseURL + path, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Configurar', exact: true }).click();
+  await page.locator('[data-haode-consent-analytics]').check();
+  await page.getByRole('button', { name: 'Guardar selección', exact: true }).click();
+  await page.locator('[data-category-search]').fill('iPhone 15 Pro Max');
+
+  const card = page.locator('.new-product-card').filter({
+    has: page.locator('a[href="/producto/' + productId + '/"]')
+  });
+  const cardQuote = card.getByRole('link', { name: 'Cotizar modelo por WhatsApp' });
+  const listQuote = page.locator('[data-category-whatsapp-panel] a');
+  const contactEvents = () => page.evaluate(() =>
+    window.dataLayer.filter(item => item[0] === 'event' && item[1] === 'contact').map(item => item[2])
+  );
+
+  async function quote(link) {
+    const popupReady = page.waitForEvent('popup');
+    await link.click();
+    const popup = await popupReady;
+    await popup.close();
+  }
+
+  await quote(cardQuote);
+  const [event] = await contactEvents();
+  expect(event).toMatchObject({ method: 'whatsapp', page_path: path, contact_area: 'product', product_id: productId });
+  await quote(listQuote);
+  const events = await contactEvents();
+  expect(events).toHaveLength(2);
+  expect(events[1]).not.toHaveProperty('product_id');
+});
+
 async function expectCompactMobileTopbar(page, maxHeight) {
   // The shared header inserts its stylesheet asynchronously. A visible menu
   // exists before CSS arrives; measure only once that stylesheet is available.
