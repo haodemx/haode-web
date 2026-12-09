@@ -154,6 +154,9 @@
     const priceRows = priceRowsFor(item);
 
     const detailHref = `/producto/${encodeURIComponent(String(item.id || ''))}/`;
+    const quoteProductAttribute = item.category === 'oled-diagnostica' && item.id
+      ? ` data-product-whatsapp="${escapeHtml(item.id)}"`
+      : '';
 
     article.innerHTML = `
       <div class="new-product-visual">
@@ -177,7 +180,7 @@
         ${priceRows}
         <div class="new-product-actions">
           <a class="btn btn-secondary" href="${escapeHtml(detailHref)}">Ver detalles</a>
-          <a class="btn btn-primary category-whatsapp-primary" href="${escapeHtml(buildWhatsappUrl(item))}" target="_blank" rel="noopener noreferrer">Cotizar modelo por WhatsApp</a>
+          <a class="btn btn-primary category-whatsapp-primary" href="${escapeHtml(buildWhatsappUrl(item))}"${quoteProductAttribute} target="_blank" rel="noopener noreferrer">Cotizar modelo por WhatsApp</a>
         </div>
       </div>
     `;
