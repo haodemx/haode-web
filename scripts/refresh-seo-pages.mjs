@@ -94,7 +94,7 @@ const PRIORITY_PAGES = new Map([
   }],
   ['micas-hidrogel-mayoreo-mexico/index.html', {
     title: 'Micas de hidrogel de mayoreo | HAODE México',
-    description: 'Micas de hidrogel, consumibles y opciones para tiendas y técnicos en México. Envía producto, cantidad y ciudad para cotizar por WhatsApp.',
+    description: 'Micas de hidrogel HD Clear de mayoreo en México. Caja de 1,500 láminas a $5 MXN c/u, total $7,500 MXN. Confirma disponibilidad y envío por WhatsApp.',
   }],
   ['categoria/gafas-inteligentes-ai/index.html', {
     title: 'Gafas inteligentes AI de mayoreo | HAODE México',

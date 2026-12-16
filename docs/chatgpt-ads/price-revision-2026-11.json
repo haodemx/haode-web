@@ -24,12 +24,21 @@
   },
   "structured_data": {
     "product_pages": 146,
-    "sha256": "6d19703953ae94ae9203686a728f8de6c8d9cff30236bb3d20f90240d72a8b59",
+    "sha256": "26daf1710f39f43694765fa03a934cddb2dfbfcde8d77749e9f791d7766caebc",
     "mediaRevision": {
       "date": "2026-11-10",
       "product": "x200t-cortadora-micas",
       "approval": "Owner-confirmed operation video on existing official product page only",
       "previousSha256": "f62f951974be1fcde06d0eb64026d0ac8c5f57ec519d603490ff5240884fff33",
+      "productSchemaAndOffersUnchanged": true,
+      "websiteAppCatalogUnchanged": true,
+      "feedMembershipAndFieldsUnchanged": true
+    },
+    "wholesaleInquiryRevision": {
+      "date": "2026-12-16",
+      "products": ["iphone-incell-11", "iphone-incell-xr", "mica-hd"],
+      "reason": "Owner-confirmed quantity promotions in WhatsApp inquiry links only. Standard INCELL FHD excludes Bolsa Protectora. HD Clear requires 1500 sheets.",
+      "previousSha256": "6d19703953ae94ae9203686a728f8de6c8d9cff30236bb3d20f90240d72a8b59",
       "productSchemaAndOffersUnchanged": true,
       "websiteAppCatalogUnchanged": true,
       "feedMembershipAndFieldsUnchanged": true

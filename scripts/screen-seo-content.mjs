@@ -176,7 +176,7 @@ export const SCREEN_LANDINGS = new Map([
     'Prepara tu pedido de pantallas Samsung Z Flip y Z Fold con HAODE México. Confirma generación, conjunto, código y cantidad por referencia.',
     'En una compra de plegables, especifica pantalla interna, externa o conjunto solicitado por cada generación. La palabra original en una búsqueda no demuestra procedencia ni certificación; solicita la ficha de la referencia antes de decidir.', ['samsung-tipo-original']),
   wholesale('pantallas-iphone-11-xr-mayoreo', 'Pantallas iPhone 11 y XR Mayoreo',
-    'Cotiza pantallas iPhone 11 y XR INCELL con HAODE México. Distingue versión estándar y Bolsa Protectora, cantidad por referencia y ciudad.',
+    'Pantallas HL iPhone 11 y XR INCELL FHD estándar de mayoreo. Por modelo, 10 piezas a $150 MXN c/u o 360 a $138 MXN c/u. No aplica a Bolsa Protectora.',
     'Envía cuatro renglones distintos si necesitas iPhone 11 estándar, iPhone 11 Bolsa Protectora, XR estándar y XR Bolsa Protectora. No uses una cantidad global que oculte la distribución de versiones.', ['iphone-incell']),
   ['pantallas-premium-iphone-samsung-fabrica/index.html', {
     title: 'Pantallas iPhone y Samsung: guía de calidades | HAODE', heading: 'Pantallas premium iPhone y Samsung: guía de calidades',
