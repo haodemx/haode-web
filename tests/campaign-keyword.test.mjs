@@ -123,3 +123,39 @@ test('ChatGPT domain tags and previously stored domain aliases use the same sour
     assert.equal(stored.medium, 'ai_referral');
   }
 });
+
+test('a saved QR campaign is not presented as a fresh visit on a direct product landing', () => {
+  const w = harness('?utm_source=qr&utm_campaign=reposicion_hidrogel');
+  const link = {href: 'https://wa.me/523326684296?text=Hola%20%5BHL11-10%5D'};
+  const message = () => new URL(link.href).searchParams.get('text');
+  w.HaodeCampaign.decorateWhatsAppLink(link);
+  assert.equal(message(), 'Hola [HL11-10]\nOrigen: qr/reposicion_hidrogel');
+  w.location.search = '';
+  w.location.pathname = '/producto/iphone-incell-11/';
+  w.document.referrer = 'https://haode.com.mx/distribuidores/';
+  w.HaodeCampaign.decorateWhatsAppLink(link);
+  assert.equal(message(), 'Hola [HL11-10]\nOrigen: qr/reposicion_hidrogel');
+  w.document.referrer = '';
+  w.HaodeCampaign.decorateWhatsAppLink(link);
+  assert.equal(message(), 'Hola [HL11-10]\nOrigen anterior: qr/reposicion_hidrogel');
+  w.document.referrer = 'https://www.google.com/';
+  w.HaodeCampaign.decorateWhatsAppLink(link);
+  assert.equal(message(), 'Hola [HL11-10]\nOrigen: google');
+  assert.equal(w.HaodeCampaign.capture().source, 'qr');
+  w.document.referrer = 'https://haode.com.mx/producto/iphone-incell-11/';
+  w.HaodeCampaign.decorateWhatsAppLink(link);
+  assert.equal(message(), 'Hola [HL11-10]\nOrigen: google');
+  w.location.search = '?utm_source=facebook&utm_campaign=taller';
+  w.HaodeCampaign.decorateWhatsAppLink(link);
+  assert.equal(message(), 'Hola [HL11-10]\nOrigen: facebook/taller');
+});
+
+test('a new referring domain is not added to the quote as the source of a saved QR offer', () => {
+  const w = harness('?utm_source=qr&utm_campaign=hd');
+  w.HaodeCampaign.capture();
+  w.location.search = '';
+  w.document.referrer = 'https://external.invalid/?email=qa@example.com';
+  const link = {href: 'https://wa.me/523326684296?text=Hola'};
+  w.HaodeCampaign.decorateWhatsAppLink(link);
+  assert.equal(new URL(link.href).searchParams.get('text'), 'Hola\nOrigen anterior: qr/hd');
+});
