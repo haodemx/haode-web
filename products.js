@@ -2958,14 +2958,22 @@ class ProductMediaGallery {
     image.alt = alt;
     image.loading = 'lazy';
     image.decoding = 'async';
+    const stageSource = index === 0 ? this.posterImage : src;
+    // Only use derivatives that are shipped. Zoom and the stage keep the approved full-size asset.
+    const hasPreview = /^assets\/products\/iphone-incell\/(?:11\/gallery-0[23]|xr\/gallery-0[123])\.jpg$/.test(stageSource);
+    let displaySource = hasPreview ? stageSource.replace(/\.jpg$/, '.thumb.webp') : stageSource;
     image.onerror = () => {
+      if (displaySource !== stageSource) {
+        displaySource = stageSource;
+        image.src = buildAssetUrl(stageSource);
+        return;
+      }
       button.remove();
       this.updateLayoutState();
     };
-    const displaySource = index === 0 ? this.posterImage : src;
     deferProductMedia(image, buildAssetUrl(displaySource));
     button.setAttribute('aria-label', `Mostrar ${alt}`);
-    button.addEventListener('click', () => this.showImage(displaySource, alt, button));
+    button.addEventListener('click', () => this.showImage(stageSource, alt, button));
     button.appendChild(image);
     return button;
   }
