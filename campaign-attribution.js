@@ -103,6 +103,14 @@
     return legacySeoHandoff ? new URLSearchParams() : params;
   }
 
+  function isCurrentReferral(incoming, attribution) {
+    // A new generic referral is current only when it is the captured source.
+    // Do not attach a different domain to an existing QR or tagged campaign.
+    return Boolean(incoming.referrerHost) && (incoming.medium !== "referral" ||
+      (attribution.medium === "referral" && incoming.source === attribution.source &&
+        incoming.referrerHost === attribution.referrerHost));
+  }
+
   function capture({ channel = "haode_web" } = {}) {
     const params = campaignParams();
     const previous = readStored();
@@ -148,7 +156,7 @@
       try {
         if (params.get("utm_source")) {
           global.sessionStorage.setItem(QUOTE_KEY, reference(attribution));
-        } else if (incomingReferrer.referrerHost && incomingReferrer.medium !== "referral") {
+        } else if (isCurrentReferral(incomingReferrer, attribution)) {
           global.sessionStorage.setItem(QUOTE_KEY, incomingReferrer.source);
         } else if (!global.document.referrer || incomingReferrer.referrerHost) {
           global.sessionStorage.removeItem(QUOTE_KEY);
@@ -184,7 +192,7 @@
       const incoming = referrerAttribution();
       let current = campaignParams().get("utm_source") ? reference(attribution) : "";
       if (!current && hasAnalyticsConsent()) {
-        if (incoming.referrerHost && incoming.medium !== "referral") current = incoming.source;
+        if (isCurrentReferral(incoming, attribution)) current = incoming.source;
         else if (global.document.referrer && !incoming.referrerHost) {
           try {
             const entry = global.sessionStorage.getItem(QUOTE_KEY);

@@ -159,3 +159,13 @@ test('a new referring domain is not added to the quote as the source of a saved 
   w.HaodeCampaign.decorateWhatsAppLink(link);
   assert.equal(new URL(link.href).searchParams.get('text'), 'Hola\nOrigen anterior: qr/hd');
 });
+
+test('first ordinary referral stays current across capture and internal navigation without leaking URL parameters', () => {
+  const w = harness('', true, 'https://proveedor.invalid/catalogo?contacto=private');
+  const link = {href: 'https://wa.me/523326684296?text=Hola'};
+  for (const referrer of [w.document.referrer, 'https://haode.com.mx/categoria/iphone-incell/']) {
+    w.document.referrer = referrer;
+    w.HaodeCampaign.decorateWhatsAppLink(link);
+    assert.equal(new URL(link.href).searchParams.get('text'), 'Hola\nOrigen: proveedor_invalid');
+  }
+});
