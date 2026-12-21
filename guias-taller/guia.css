@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:auto;padding:0 5%;max-width:920px;background:#faf9f6;color:#192c38;font:1.1rem/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+header,footer,nav{display:flex;gap:1rem;align-items:center;padding:1rem 0;flex-wrap:wrap;font-size:1rem}
+header{border-bottom:2px solid #ed6319}
+header a:first-child{margin-right:auto}
+a{color:#11576a;text-underline-offset:.2em}
+article{padding:clamp(16px,4vw,44px);background:white;border:1px solid #eee7dc;border-radius:16px}
+h1,h2{line-height:1.16;letter-spacing:-.03em}
+h1{font-size:clamp(1.75rem,5vw,3rem);margin:.45em 0}
+h2{margin-top:1.55em;font-size:1.4rem}
+small,dt{display:block;color:#a83e05;font-weight:700}
+dd{margin:0 0 1em}
+.grid,section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+.grid a,section{background:#f5f6f4;padding:1rem;border-radius:12px}
+.grid a{text-decoration:none;font-weight:600}
+.grid a:hover{background:#fff1df}
+.btn{display:inline-block;background:#0b634c;padding:.8rem 1rem;border-radius:9px;color:white;text-decoration:none;margin:4px 0}
+section h2,section p,output{grid-column:1/-1;margin:0}
+input{display:block;font:inherit;width:100%;padding:.5rem;border:1px solid #85928f;border-radius:6px}
+output{color:#075644;font-weight:700}
