@@ -12,6 +12,7 @@ for (const width of [390, 1280]) {
     const nav = page.locator('#surtir-taller nav');
     await expect(nav.locator('a')).toHaveCount(5);
     await nav.locator('a[href="/categoria/iphone-incell/"]').click();
+    await expect(page.getByRole('link',{name:'Ver iPhone 11/XR mayoreo'})).toBeVisible();
     await expect(page.getByText(/Precios habituales por pieza fuera de la promoción/).first()).toBeVisible();
     for (const path of ['/producto/iphone-incell-11/', '/producto/iphone-incell-xr/', '/producto/mica-hd/']) {
       await page.goto(root + path);
@@ -27,6 +28,8 @@ for (const width of [390, 1280]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     }
     await page.goto(root + '/categoria/maquinas-de-hidrogel/');
-    await expect(page.getByRole('link',{name:'Cotizar micas HD Clear por caja'})).toHaveAttribute('href','/micas-hidrogel-mayoreo-mexico/');
+    const box = page.getByRole('link',{name:'Cotizar micas HD Clear por caja'});
+    await expect(box).toBeVisible();
+    await expect(box).toHaveAttribute('href','/micas-hidrogel-mayoreo-mexico/');
   });
 }
