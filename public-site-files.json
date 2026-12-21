@@ -68,6 +68,7 @@
     { "path": "eliminacion-de-datos", "extensions": [".html"] },
     { "path": "fundas-celular-mayoreo-mexico", "extensions": [".html"] },
     { "path": "garantia", "extensions": [".html"] },
+    { "path": "guias-taller", "extensions": [".html", ".css", ".js"] },
     { "path": "guia-ia-haode-mexico", "extensions": [".html"] },
     { "path": "micas", "extensions": [".html"] },
     { "path": "micas-hidrogel-mayoreo-mexico", "extensions": [".html"] },
