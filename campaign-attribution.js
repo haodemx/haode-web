@@ -2,6 +2,7 @@
   const STORAGE_KEY = "haode-campaign-attribution-v1";
   const LEGACY_APP_STORAGE_KEY = "haode-attribution";
   const MAX_ATTRIBUTION_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+  const QUOTE_KEY = "haode-quote-entry-v1";
   const contactTrackedEvents = new WeakSet();
 
   function normalizeToken(value, fallback = "") {
@@ -28,6 +29,7 @@
     for (const storage of [global.sessionStorage, global.localStorage]) {
       try {
         storage.removeItem(STORAGE_KEY);
+        storage.removeItem(QUOTE_KEY);
         storage.removeItem(LEGACY_APP_STORAGE_KEY);
       } catch {
         // Privacy cleanup must remain safe in restricted browser contexts.
@@ -101,6 +103,14 @@
     return legacySeoHandoff ? new URLSearchParams() : params;
   }
 
+  function isCurrentReferral(incoming, attribution) {
+    // A new generic referral is current only when it is the captured source.
+    // Do not attach a different domain to an existing QR or tagged campaign.
+    return Boolean(incoming.referrerHost) && (incoming.medium !== "referral" ||
+      (attribution.medium === "referral" && incoming.source === attribution.source &&
+        incoming.referrerHost === attribution.referrerHost));
+  }
+
   function capture({ channel = "haode_web" } = {}) {
     const params = campaignParams();
     const previous = readStored();
@@ -140,6 +150,19 @@
         };
 
     storeAttribution(attribution);
+    // Keep the original attribution for analytics and ERP. Only carry the
+    // current quote source between pages in this tab, never across visits.
+    if (hasAnalyticsConsent()) {
+      try {
+        if (params.get("utm_source")) {
+          global.sessionStorage.setItem(QUOTE_KEY, reference(attribution));
+        } else if (isCurrentReferral(incomingReferrer, attribution)) {
+          global.sessionStorage.setItem(QUOTE_KEY, incomingReferrer.source);
+        } else if (!global.document.referrer || incomingReferrer.referrerHost) {
+          global.sessionStorage.removeItem(QUOTE_KEY);
+        }
+      } catch { /* Unavailable storage must not prevent a quote. */ }
+    }
     return attribution;
   }
 
@@ -166,11 +189,23 @@
       const url = new URL(link.href, global.location.origin);
       if (url.hostname !== "wa.me" && !url.hostname.endsWith(".whatsapp.com")) return link;
       const text = url.searchParams.get("text") || "";
-      const campaignReference = reference(attribution);
+      const incoming = referrerAttribution();
+      let current = campaignParams().get("utm_source") ? reference(attribution) : "";
+      if (!current && hasAnalyticsConsent()) {
+        if (isCurrentReferral(incoming, attribution)) current = incoming.source;
+        else if (global.document.referrer && !incoming.referrerHost) {
+          try {
+            const entry = global.sessionStorage.getItem(QUOTE_KEY);
+            if (/^[a-z0-9_]{1,80}(?:\/[a-z0-9_]{1,80}){0,2}$/.test(entry || "")) current = entry;
+          } catch { /* Fall back to the saved campaign label. */ }
+        }
+      }
+      const campaignReference = current || (hasAnalyticsConsent() ? reference(attribution) : "");
       if (campaignReference && campaignReference !== "direct") {
-        const originLine = `Origen: ${campaignReference}`;
-        const decoratedText = /(^|\n)Origen:[^\n]*/i.test(text)
-          ? text.replace(/(^|\n)Origen:[^\n]*/i, `$1${originLine}`)
+        const historical = !current;
+        const originLine = `${historical ? "Origen anterior" : "Origen"}: ${campaignReference}`;
+        const decoratedText = /(^|\n)Origen(?: anterior)?:[^\n]*/i.test(text)
+          ? text.replace(/(^|\n)Origen(?: anterior)?:[^\n]*/i, `$1${originLine}`)
           : `${text}${text ? "\n" : ""}${originLine}`;
         url.searchParams.set("text", decoratedText);
         link.href = url.toString();
