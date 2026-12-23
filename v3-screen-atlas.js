@@ -11,7 +11,10 @@
   if (!isStaticHomepage) {
     const css = document.createElement('link');
     css.rel = 'stylesheet'; css.href = '/zay-full-candidate.css?v=20260918-store-directions-1';
-    document.head.append(css);
+    // The catalog loads this stylesheet before its first paint.
+    if (!document.head.querySelector(`link[rel="stylesheet"][href="${css.getAttribute('href')}"]`)) {
+      document.head.append(css);
+    }
   }
 
   const PHONE = '523326684296';
